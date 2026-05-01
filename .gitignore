@@ -1,0 +1,4 @@
+node_modules/
+.kiro/specs/*/design.md
+.kiro/specs/*/tasks.md
+.kiro/specs/*/.config.kiro

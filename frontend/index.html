@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Community Health Monitoring System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================
+       RESET & BASE
+       ============================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f5f7fa;
+      color: #333;
+      min-height: 100vh;
+    }
+
+    /* ============================================
+       SIDEBAR
+       ============================================ */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 250px;
+      height: 100vh;
+      background: #1a1a2e;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+      overflow-y: auto;
+    }
+
+    .sidebar-header {
+      padding: 24px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .sidebar-header h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #1D9E75;
+      line-height: 1.4;
+    }
+
+    .sidebar-header p {
+      font-size: 11px;
+      color: rgba(255,255,255,0.5);
+      margin-top: 4px;
+    }
+
+    .sidebar-nav {
+      list-style: none;
+      padding: 12px 0;
+      flex: 1;
+    }
+
+    .sidebar-nav li {
+      margin: 2px 8px;
+    }
+
+    .sidebar-nav a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      color: rgba(255,255,255,0.7);
+      text-decoration: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .sidebar-nav a:hover {
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+    }
+
+    .sidebar-nav a.active {
+      background: #1D9E75;
+      color: #fff;
+    }
+
+    .sidebar-nav a .icon {
+      font-size: 18px;
+      width: 24px;
+      text-align: center;
+    }
+
+    /* ============================================
+       MAIN CONTENT
+       ============================================ */
+    .main-content {
+      margin-left: 250px;
+      padding: 30px;
+      min-height: 100vh;
+    }
+
+    .page-section {
+      display: none;
+    }
+
+    .page-section.active {
+      display: block;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .page-header h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #1a1a2e;
+    }
+
+    /* ============================================
+       CARDS
+       ============================================ */
+    .stat-cards {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+
+    .stat-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 24px;
+      flex: 1;
+      min-width: 200px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      border: 1px solid #e0e0e0;
+    }
+
+    .stat-card .label {
+      font-size: 13px;
+      color: #666;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .stat-card .value {
+      font-size: 32px;
+      font-weight: 700;
+    }
+
+    .stat-card .value.blue { color: #3B82F6; }
+    .stat-card .value.green { color: #1D9E75; }
+    .stat-card .value.amber { color: #F59E0B; }
+    .stat-card .value.red { color: #EF4444; }
+
+    /* ============================================
+       TABLES
+       ============================================ */
+    .table-container {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      border: 1px solid #e0e0e0;
+      overflow-x: auto;
+      margin-bottom: 24px;
+    }
+
+    .table-container h3 {
+      padding: 16px 20px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #1a1a2e;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      background: #f8f9fa;
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    tbody td {
+      padding: 12px 16px;
+      font-size: 14px;
+      border-bottom: 1px solid #f0f0f0;
+      color: #333;
+    }
+
+    tbody tr:hover {
+      background: #f8fffe;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .loading-text {
+      padding: 24px;
+      text-align: center;
+      color: #999;
+      font-size: 14px;
+    }
+
+    /* ============================================
+       BADGES
+       ============================================ */
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge-scheduled {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .badge-completed {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .badge-cancelled {
+      background: #f3f4f6;
+      color: #6b7280;
+    }
+
+    .badge-available {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .badge-unavailable {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    /* ============================================
+       BUTTONS
+       ============================================ */
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .btn-primary {
+      background: #1D9E75;
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #178a65;
+    }
+
+    .btn-danger {
+      background: #EF4444;
+      color: #fff;
+      padding: 6px 14px;
+      font-size: 12px;
+    }
+
+    .btn-danger:hover {
+      background: #dc2626;
+    }
+
+    .btn-secondary {
+      background: #6b7280;
+      color: #fff;
+    }
+
+    .btn-secondary:hover {
+      background: #4b5563;
+    }
+
+    /* ============================================
+       FORMS
+       ============================================ */
+    .form-container {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      border: 1px solid #e0e0e0;
+      padding: 24px;
+      margin-bottom: 24px;
+      display: none;
+    }
+
+    .form-container.visible {
+      display: block;
+    }
+
+    .form-container h3 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1a1a2e;
+      margin-bottom: 16px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #555;
+      margin-bottom: 6px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      outline: none;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: #1D9E75;
+      box-shadow: 0 0 0 3px rgba(29, 158, 117, 0.15);
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    /* ============================================
+       TOAST NOTIFICATIONS
+       ============================================ */
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      padding: 14px 20px;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      animation: slideIn 0.3s ease;
+      max-width: 400px;
+    }
+
+    .toast-success {
+      background: #1D9E75;
+    }
+
+    .toast-error {
+      background: #EF4444;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes slideOut {
+      from {
+        transform: translateX(0);
+        opacity: 1;
+      }
+      to {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+    }
+
+    /* ============================================
+       ALERT ROW COLORS
+       ============================================ */
+    .alert-row-bp {
+      background: #FEE2E2 !important;
+    }
+
+    .alert-row-glucose {
+      background: #FEF3C7 !important;
+    }
+
+    /* ============================================
+       RESPONSIVE
+       ============================================ */
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 60px;
+      }
+      .sidebar-header h2,
+      .sidebar-header p,
+      .sidebar-nav a span:not(.icon) {
+        display: none;
+      }
+      .sidebar-nav a {
+        justify-content: center;
+        padding: 12px;
+      }
+      .main-content {
+        margin-left: 60px;
+        padding: 16px;
+      }
+      .stat-cards {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================
+       SIDEBAR NAVIGATION
+       ============================================ -->
+  <nav class="sidebar">
+    <div class="sidebar-header">
+      <h2>Community Health Monitor</h2>
+      <p>Management System</p>
+    </div>
+    <ul class="sidebar-nav">
+      <li><a class="active" onclick="showPage('page-dashboard')"><span class="icon">📊</span><span>Dashboard</span></a></li>
+      <li><a onclick="showPage('page-patients')"><span class="icon">👥</span><span>Patients</span></a></li>
+      <li><a onclick="showPage('page-doctors')"><span class="icon">🩺</span><span>Doctors</span></a></li>
+      <li><a onclick="showPage('page-appointments')"><span class="icon">📅</span><span>Appointments</span></a></li>
+      <li><a onclick="showPage('page-health-records')"><span class="icon">💊</span><span>Health Records</span></a></li>
+      <li><a onclick="showPage('page-alerts')"><span class="icon">🔔</span><span>Alerts</span></a></li>
+      <li><a onclick="showPage('page-reports')"><span class="icon">📈</span><span>Reports</span></a></li>
+    </ul>
+  </nav>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- ============================================
+       MAIN CONTENT AREA
+       ============================================ -->
+  <div class="main-content">
+
+    <!-- ==========================================
+         PAGE: DASHBOARD
+         ========================================== -->
+    <div id="page-dashboard" class="page-section active">
+      <div class="page-header">
+        <h1>Dashboard</h1>
+      </div>
+
+      <div class="stat-cards">
+        <div class="stat-card">
+          <div class="label">Total Patients</div>
+          <div class="value blue" id="stat-patients">-</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Active Doctors</div>
+          <div class="value green" id="stat-doctors">-</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Appointments Today</div>
+          <div class="value amber" id="stat-appointments">-</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Active Alerts</div>
+          <div class="value red" id="stat-alerts">-</div>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <h3>Recent Appointments</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Patient</th>
+              <th>Doctor</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="dashboard-appointments-body">
+            <tr><td colspan="5" class="loading-text">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-container">
+        <h3>Recent Alerts</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Patient</th>
+              <th>Message</th>
+              <th>Timestamp</th>
+            </tr>
+          </thead>
+          <tbody id="dashboard-alerts-body">
+            <tr><td colspan="3" class="loading-text">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         PAGE: PATIENTS
+         ========================================== -->
+    <div id="page-patients" class="page-section">
+      <div class="page-header">
+        <h1>Patients</h1>
+        <button class="btn btn-primary" onclick="toggleForm('patient-form')">+ Register Patient</button>
+      </div>
+
+      <div class="form-container" id="patient-form">
+        <h3>Register New Patient</h3>
+        <form onsubmit="addPatient(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="patient-name">Full Name</label>
+              <input type="text" id="patient-name" required placeholder="Enter full name">
+            </div>
+            <div class="form-group">
+              <label for="patient-age">Age</label>
+              <input type="number" id="patient-age" required min="0" max="150" placeholder="Enter age">
+            </div>
+            <div class="form-group">
+              <label for="patient-phone">Phone</label>
+              <input type="text" id="patient-phone" required placeholder="Enter phone number">
+            </div>
+            <div class="form-group">
+              <label for="patient-address">Address</label>
+              <input type="text" id="patient-address" required placeholder="Enter address">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Register Patient</button>
+            <button type="button" class="btn btn-secondary" onclick="toggleForm('patient-form')">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Age</th>
+              <th>Phone</th>
+              <th>Address</th>
+              <th>Registered</th>
+            </tr>
+          </thead>
+          <tbody id="patients-table-body">
+            <tr><td colspan="5" class="loading-text">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         PAGE: DOCTORS
+         ========================================== -->
+    <div id="page-doctors" class="page-section">
+      <div class="page-header">
+        <h1>Doctors</h1>
+        <button class="btn btn-primary" onclick="toggleForm('doctor-form')">+ Add Doctor</button>
+      </div>
+
+      <div class="form-container" id="doctor-form">
+        <h3>Add New Doctor</h3>
+        <form onsubmit="addDoctor(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="doctor-name">Full Name</label>
+              <input type="text" id="doctor-name" required placeholder="Enter full name">
+            </div>
+            <div class="form-group">
+              <label for="doctor-specialty">Specialty</label>
+              <input type="text" id="doctor-specialty" required placeholder="Enter specialty">
+            </div>
+            <div class="form-group">
+              <label for="doctor-phone">Phone</label>
+              <input type="text" id="doctor-phone" required placeholder="Enter phone number">
+            </div>
+            <div class="form-group">
+              <label for="doctor-available">Available</label>
+              <select id="doctor-available">
+                <option value="1">Yes</option>
+                <option value="0">No</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Add Doctor</button>
+            <button type="button" class="btn btn-secondary" onclick="toggleForm('doctor-form')">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Specialty</th>
+              <th>Phone</th>
+              <th>Available</th>
+            </tr>
+          </thead>
+          <tbody id="doctors-table-body">
+            <tr><td colspan="4" class="loading-text">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         PAGE: APPOINTMENTS
+         ========================================== -->
+    <div id="page-appointments" class="page-section">
+      <div class="page-header">
+        <h1>Appointments</h1>
+        <button class="btn btn-primary" onclick="toggleForm('appointment-form')">Book Appointment</button>
+      </div>
+
+      <div class="form-container" id="appointment-form">
+        <h3>Book New Appointment</h3>
+        <form onsubmit="bookAppointment(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="appt-patient">Patient</label>
+              <select id="appt-patient" required>
+                <option value="">Select Patient</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="appt-doctor">Doctor</label>
+              <select id="appt-doctor" required>
+                <option value="">Select Doctor</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="appt-date">Date</label>
+              <input type="date" id="appt-date" required>
+            </div>
+            <div class="form-group">
+              <label for="appt-time">Time</label>
+              <input type="time" id="appt-time" required>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Book Appointment</button>
+            <button type="button" class="btn btn-secondary" onclick="toggleForm('appointment-form')">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Patient</th>
+              <th>Doctor</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="appointments-table-body">
+            <tr><td colspan="6" class="loading-text">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         PAGE: HEALTH RECORDS
+         ========================================== -->
+    <div id="page-health-records" class="page-section">
+      <div class="page-header">
+        <h1>Health Records</h1>
+      </div>
+
+      <div class="form-container visible" id="health-record-form">
+        <h3>Add Health Record</h3>
+        <form onsubmit="addHealthRecord(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="hr-patient">Patient</label>
+              <select id="hr-patient" required>
+                <option value="">Select Patient</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="hr-date">Date</label>
+              <input type="date" id="hr-date" required>
+            </div>
+            <div class="form-group">
+              <label for="hr-bp">Blood Pressure (systolic)</label>
+              <input type="number" id="hr-bp" required min="0" max="300" placeholder="e.g. 120">
+            </div>
+            <div class="form-group">
+              <label for="hr-glucose">Glucose Level</label>
+              <input type="number" id="hr-glucose" required min="0" max="600" placeholder="e.g. 100">
+            </div>
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label for="hr-notes">Notes</label>
+              <textarea id="hr-notes" placeholder="Optional notes about the visit"></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Add Record</button>
+          </div>
+        </form>
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label for="hr-view-patient" style="font-size: 14px; font-weight: 500; color: #555; margin-right: 8px;">View records for:</label>
+        <select id="hr-view-patient" onchange="fetchHealthRecords(this.value)" style="padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; font-family: 'Inter', sans-serif;">
+          <option value="">Select a Patient</option>
+        </select>
+      </div>
+
+      <div class="table-container">
+        <h3>Health Records</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Blood Pressure</th>
+              <th>Glucose</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody id="health-records-table-body">
+            <tr><td colspan="4" class="loading-text">Select a patient to view records</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         PAGE: ALERTS
+         ========================================== -->
+    <div id="page-alerts" class="page-section">
+      <div class="page-header">
+        <h1>Alerts</h1>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Patient</th>
+              <th>Message</th>
+              <th>Timestamp</th>
+            </tr>
+          </thead>
+          <tbody id="alerts-table-body">
+            <tr><td colspan="3" class="loading-text">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         PAGE: REPORTS
+         ========================================== -->
+    <div id="page-reports" class="page-section">
+      <div class="page-header">
+        <h1>Reports</h1>
+        <button class="btn btn-primary" onclick="generateSummary()">Generate Health Summary</button>
+      </div>
+
+      <div class="table-container">
+        <h3>Patient Vitals Summary</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Patient</th>
+              <th>Avg Blood Pressure</th>
+              <th>Avg Glucose</th>
+              <th>Total Records</th>
+            </tr>
+          </thead>
+          <tbody id="vitals-table-body">
+            <tr><td colspan="4" class="loading-text">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-container">
+        <h3>High Glucose Patients</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Patient</th>
+              <th>Avg Glucose</th>
+            </tr>
+          </thead>
+          <tbody id="high-glucose-table-body">
+            <tr><td colspan="2" class="loading-text">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- end main-content -->
+
+  <!-- ============================================
+       JAVASCRIPT
+       ============================================ -->
+  <script>
+    // ============================================
+    // Configuration
+    // ============================================
+    const API_BASE = 'http://localhost:3000';
+
+    // ============================================
+    // Navigation
+    // ============================================
+    function showPage(pageId) {
+      // Hide all page sections
+      document.querySelectorAll('.page-section').forEach(function(section) {
+        section.classList.remove('active');
+      });
+
+      // Show selected page
+      var page = document.getElementById(pageId);
+      if (page) {
+        page.classList.add('active');
+      }
+
+      // Update sidebar active state
+      document.querySelectorAll('.sidebar-nav a').forEach(function(link) {
+        link.classList.remove('active');
+      });
+
+      var pageMap = {
+        'page-dashboard': 0,
+        'page-patients': 1,
+        'page-doctors': 2,
+        'page-appointments': 3,
+        'page-health-records': 4,
+        'page-alerts': 5,
+        'page-reports': 6
+      };
+
+      var index = pageMap[pageId];
+      if (index !== undefined) {
+        var links = document.querySelectorAll('.sidebar-nav a');
+        if (links[index]) {
+          links[index].classList.add('active');
+        }
+      }
+
+      // Fetch data for the page
+      switch (pageId) {
+        case 'page-dashboard':
+          fetchDashboard();
+          break;
+        case 'page-patients':
+          fetchPatients();
+          break;
+        case 'page-doctors':
+          fetchDoctors();
+          break;
+        case 'page-appointments':
+          fetchAppointments();
+          loadDropdowns();
+          break;
+        case 'page-health-records':
+          loadHealthRecordDropdowns();
+          break;
+        case 'page-alerts':
+          fetchAlerts();
+          break;
+        case 'page-reports':
+          fetchReports();
+          break;
+      }
+    }
+
+    // ============================================
+    // Toast Notifications
+    // ============================================
+    function showToast(message, type) {
+      var container = document.getElementById('toast-container');
+      var toast = document.createElement('div');
+      toast.className = 'toast toast-' + (type || 'success');
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(function() {
+        toast.style.animation = 'slideOut 0.3s ease forwards';
+        setTimeout(function() {
+          if (toast.parentNode) {
+            toast.parentNode.removeChild(toast);
+          }
+        }, 300);
+      }, 3000);
+    }
+
+    // ============================================
+    // Toggle Form Visibility
+    // ============================================
+    function toggleForm(formId) {
+      var form = document.getElementById(formId);
+      if (form) {
+        form.classList.toggle('visible');
+      }
+    }
+
+    // ============================================
+    // Utility: Format Date
+    // ============================================
+    function formatDate(dateStr) {
+      if (!dateStr) return '-';
+      var d = new Date(dateStr);
+      return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+
+    function formatDateTime(dateStr) {
+      if (!dateStr) return '-';
+      var d = new Date(dateStr);
+      return d.toLocaleString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function formatTime(timeStr) {
+      if (!timeStr) return '-';
+      var parts = timeStr.split(':');
+      var h = parseInt(parts[0], 10);
+      var m = parts[1];
+      var ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return h + ':' + m + ' ' + ampm;
+    }
+
+    function statusBadge(status) {
+      var cls = 'badge badge-' + (status || 'scheduled');
+      return '<span class="' + cls + '">' + (status ? status.charAt(0).toUpperCase() + status.slice(1) : 'Unknown') + '</span>';
+    }
+
+    // ============================================
+    // API Helper
+    // ============================================
+    async function apiFetch(path, options) {
+      try {
+        var response = await fetch(API_BASE + path, options);
+        var data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error || 'Request failed with status ' + response.status);
+        }
+        return data;
+      } catch (err) {
+        if (err.message && !err.message.includes('Request failed')) {
+          showToast('Network error: ' + err.message, 'error');
+        } else {
+          showToast(err.message, 'error');
+        }
+        throw err;
+      }
+    }
+
+    // ============================================
+    // DASHBOARD
+    // ============================================
+    async function fetchDashboard() {
+      // Stat cards
+      try {
+        var patients = await apiFetch('/api/patients');
+        document.getElementById('stat-patients').textContent = patients.length;
+      } catch (e) {
+        document.getElementById('stat-patients').textContent = '?';
+      }
+
+      try {
+        var doctors = await apiFetch('/api/doctors');
+        document.getElementById('stat-doctors').textContent = doctors.length;
+      } catch (e) {
+        document.getElementById('stat-doctors').textContent = '?';
+      }
+
+      try {
+        var appointments = await apiFetch('/api/appointments');
+        // Count today's appointments
+        var today = new Date().toISOString().split('T')[0];
+        var todayCount = 0;
+        for (var i = 0; i < appointments.length; i++) {
+          var apptDate = new Date(appointments[i].appt_date).toISOString().split('T')[0];
+          if (apptDate === today) todayCount++;
+        }
+        document.getElementById('stat-appointments').textContent = todayCount;
+
+        // Recent appointments table (last 5)
+        var tbody = document.getElementById('dashboard-appointments-body');
+        var recent = appointments.slice(0, 5);
+        if (recent.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" class="loading-text">No appointments found</td></tr>';
+        } else {
+          var html = '';
+          for (var i = 0; i < recent.length; i++) {
+            var a = recent[i];
+            html += '<tr>';
+            html += '<td>' + escapeHtml(a.patient_name) + '</td>';
+            html += '<td>' + escapeHtml(a.doctor_name) + '</td>';
+            html += '<td>' + formatDate(a.appt_date) + '</td>';
+            html += '<td>' + formatTime(a.appt_time) + '</td>';
+            html += '<td>' + statusBadge(a.status) + '</td>';
+            html += '</tr>';
+          }
+          tbody.innerHTML = html;
+        }
+      } catch (e) {
+        document.getElementById('stat-appointments').textContent = '?';
+        document.getElementById('dashboard-appointments-body').innerHTML = '<tr><td colspan="5" class="loading-text">Failed to load</td></tr>';
+      }
+
+      try {
+        var alerts = await apiFetch('/api/alerts');
+        document.getElementById('stat-alerts').textContent = alerts.length;
+
+        // Recent alerts table (last 5)
+        var alertBody = document.getElementById('dashboard-alerts-body');
+        var recentAlerts = alerts.slice(0, 5);
+        if (recentAlerts.length === 0) {
+          alertBody.innerHTML = '<tr><td colspan="3" class="loading-text">No alerts found</td></tr>';
+        } else {
+          var html = '';
+          for (var i = 0; i < recentAlerts.length; i++) {
+            var al = recentAlerts[i];
+            html += '<tr>';
+            html += '<td>' + escapeHtml(al.patient_name) + '</td>';
+            html += '<td>' + escapeHtml(al.message) + '</td>';
+            html += '<td>' + formatDateTime(al.created_at) + '</td>';
+            html += '</tr>';
+          }
+          alertBody.innerHTML = html;
+        }
+      } catch (e) {
+        document.getElementById('stat-alerts').textContent = '?';
+        document.getElementById('dashboard-alerts-body').innerHTML = '<tr><td colspan="3" class="loading-text">Failed to load</td></tr>';
+      }
+    }
+
+    // ============================================
+    // PATIENTS
+    // ============================================
+    async function fetchPatients() {
+      var tbody = document.getElementById('patients-table-body');
+      tbody.innerHTML = '<tr><td colspan="5" class="loading-text">Loading...</td></tr>';
+
+      try {
+        var patients = await apiFetch('/api/patients');
+        if (patients.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" class="loading-text">No patients registered</td></tr>';
+          return;
+        }
+        var html = '';
+        for (var i = 0; i < patients.length; i++) {
+          var p = patients[i];
+          html += '<tr>';
+          html += '<td>' + escapeHtml(p.name) + '</td>';
+          html += '<td>' + p.age + '</td>';
+          html += '<td>' + escapeHtml(p.phone) + '</td>';
+          html += '<td>' + escapeHtml(p.address) + '</td>';
+          html += '<td>' + formatDate(p.created_at) + '</td>';
+          html += '</tr>';
+        }
+        tbody.innerHTML = html;
+      } catch (e) {
+        tbody.innerHTML = '<tr><td colspan="5" class="loading-text">Failed to load patients</td></tr>';
+      }
+    }
+
+    async function addPatient(event) {
+      event.preventDefault();
+      var name = document.getElementById('patient-name').value.trim();
+      var age = parseInt(document.getElementById('patient-age').value, 10);
+      var phone = document.getElementById('patient-phone').value.trim();
+      var address = document.getElementById('patient-address').value.trim();
+
+      try {
+        await apiFetch('/api/patients', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: name, age: age, phone: phone, address: address })
+        });
+        showToast('Patient registered successfully', 'success');
+        // Reset form and hide
+        event.target.reset();
+        toggleForm('patient-form');
+        fetchPatients();
+      } catch (e) {
+        // Error toast already shown by apiFetch
+      }
+    }
+
+    // ============================================
+    // DOCTORS
+    // ============================================
+    async function fetchDoctors() {
+      var tbody = document.getElementById('doctors-table-body');
+      tbody.innerHTML = '<tr><td colspan="4" class="loading-text">Loading...</td></tr>';
+
+      try {
+        var doctors = await apiFetch('/api/doctors');
+        if (doctors.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" class="loading-text">No doctors found</td></tr>';
+          return;
+        }
+        var html = '';
+        for (var i = 0; i < doctors.length; i++) {
+          var d = doctors[i];
+          var avail = d.available ? '<span class="badge badge-available">Available</span>' : '<span class="badge badge-unavailable">Unavailable</span>';
+          html += '<tr>';
+          html += '<td>' + escapeHtml(d.name) + '</td>';
+          html += '<td>' + escapeHtml(d.specialty) + '</td>';
+          html += '<td>' + escapeHtml(d.phone) + '</td>';
+          html += '<td>' + avail + '</td>';
+          html += '</tr>';
+        }
+        tbody.innerHTML = html;
+      } catch (e) {
+        tbody.innerHTML = '<tr><td colspan="4" class="loading-text">Failed to load doctors</td></tr>';
+      }
+    }
+
+    async function addDoctor(event) {
+      event.preventDefault();
+      var name = document.getElementById('doctor-name').value.trim();
+      var specialty = document.getElementById('doctor-specialty').value.trim();
+      var phone = document.getElementById('doctor-phone').value.trim();
+      var available = document.getElementById('doctor-available').value === '1';
+
+      try {
+        await apiFetch('/api/doctors', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: name, specialty: specialty, phone: phone, available: available })
+        });
+        showToast('Doctor added successfully', 'success');
+        event.target.reset();
+        toggleForm('doctor-form');
+        fetchDoctors();
+      } catch (e) {
+        // Error toast already shown
+      }
+    }
+
+    // ============================================
+    // APPOINTMENTS
+    // ============================================
+    async function fetchAppointments() {
+      var tbody = document.getElementById('appointments-table-body');
+      tbody.innerHTML = '<tr><td colspan="6" class="loading-text">Loading...</td></tr>';
+
+      try {
+        var appointments = await apiFetch('/api/appointments');
+        if (appointments.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="loading-text">No appointments found</td></tr>';
+          return;
+        }
+        var html = '';
+        for (var i = 0; i < appointments.length; i++) {
+          var a = appointments[i];
+          var cancelBtn = '';
+          if (a.status === 'scheduled') {
+            cancelBtn = '<button class="btn btn-danger" onclick="cancelAppointment(' + a.appt_id + ')">Cancel</button>';
+          }
+          html += '<tr>';
+          html += '<td>' + escapeHtml(a.patient_name) + '</td>';
+          html += '<td>' + escapeHtml(a.doctor_name) + '</td>';
+          html += '<td>' + formatDate(a.appt_date) + '</td>';
+          html += '<td>' + formatTime(a.appt_time) + '</td>';
+          html += '<td>' + statusBadge(a.status) + '</td>';
+          html += '<td>' + cancelBtn + '</td>';
+          html += '</tr>';
+        }
+        tbody.innerHTML = html;
+      } catch (e) {
+        tbody.innerHTML = '<tr><td colspan="6" class="loading-text">Failed to load appointments</td></tr>';
+      }
+    }
+
+    async function loadDropdowns() {
+      try {
+        var patients = await apiFetch('/api/patients');
+        var patientSelect = document.getElementById('appt-patient');
+        patientSelect.innerHTML = '<option value="">Select Patient</option>';
+        for (var i = 0; i < patients.length; i++) {
+          patientSelect.innerHTML += '<option value="' + patients[i].patient_id + '">' + escapeHtml(patients[i].name) + '</option>';
+        }
+      } catch (e) { /* handled */ }
+
+      try {
+        var doctors = await apiFetch('/api/doctors');
+        var doctorSelect = document.getElementById('appt-doctor');
+        doctorSelect.innerHTML = '<option value="">Select Doctor</option>';
+        for (var i = 0; i < doctors.length; i++) {
+          doctorSelect.innerHTML += '<option value="' + doctors[i].doctor_id + '">' + escapeHtml(doctors[i].name) + ' (' + escapeHtml(doctors[i].specialty) + ')</option>';
+        }
+      } catch (e) { /* handled */ }
+    }
+
+    async function bookAppointment(event) {
+      event.preventDefault();
+      var patient_id = document.getElementById('appt-patient').value;
+      var doctor_id = document.getElementById('appt-doctor').value;
+      var appt_date = document.getElementById('appt-date').value;
+      var appt_time = document.getElementById('appt-time').value;
+
+      try {
+        await apiFetch('/api/appointments', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            patient_id: parseInt(patient_id, 10),
+            doctor_id: parseInt(doctor_id, 10),
+            appt_date: appt_date,
+            appt_time: appt_time
+          })
+        });
+        showToast('Appointment booked successfully', 'success');
+        event.target.reset();
+        toggleForm('appointment-form');
+        fetchAppointments();
+      } catch (e) {
+        // Error toast already shown (including 409 conflict)
+      }
+    }
+
+    async function cancelAppointment(id) {
+      if (!confirm('Are you sure you want to cancel this appointment?')) return;
+
+      try {
+        await apiFetch('/api/appointments/' + id + '/cancel', {
+          method: 'PUT'
+        });
+        showToast('Appointment cancelled', 'success');
+        fetchAppointments();
+      } catch (e) {
+        // Error toast already shown
+      }
+    }
+
+    // ============================================
+    // HEALTH RECORDS
+    // ============================================
+    async function loadHealthRecordDropdowns() {
+      try {
+        var patients = await apiFetch('/api/patients');
+
+        // Form dropdown
+        var hrPatient = document.getElementById('hr-patient');
+        hrPatient.innerHTML = '<option value="">Select Patient</option>';
+        for (var i = 0; i < patients.length; i++) {
+          hrPatient.innerHTML += '<option value="' + patients[i].patient_id + '">' + escapeHtml(patients[i].name) + '</option>';
+        }
+
+        // View dropdown
+        var viewPatient = document.getElementById('hr-view-patient');
+        viewPatient.innerHTML = '<option value="">Select a Patient</option>';
+        for (var i = 0; i < patients.length; i++) {
+          viewPatient.innerHTML += '<option value="' + patients[i].patient_id + '">' + escapeHtml(patients[i].name) + '</option>';
+        }
+      } catch (e) { /* handled */ }
+    }
+
+    async function fetchHealthRecords(patientId) {
+      var tbody = document.getElementById('health-records-table-body');
+      if (!patientId) {
+        tbody.innerHTML = '<tr><td colspan="4" class="loading-text">Select a patient to view records</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = '<tr><td colspan="4" class="loading-text">Loading...</td></tr>';
+
+      try {
+        var records = await apiFetch('/api/health-records/' + patientId);
+        if (records.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" class="loading-text">No health records found for this patient</td></tr>';
+          return;
+        }
+        var html = '';
+        for (var i = 0; i < records.length; i++) {
+          var r = records[i];
+          html += '<tr>';
+          html += '<td>' + formatDate(r.record_date) + '</td>';
+          html += '<td>' + r.vitals_bp + ' mmHg</td>';
+          html += '<td>' + r.vitals_glucose + ' mg/dL</td>';
+          html += '<td>' + escapeHtml(r.notes || '-') + '</td>';
+          html += '</tr>';
+        }
+        tbody.innerHTML = html;
+      } catch (e) {
+        tbody.innerHTML = '<tr><td colspan="4" class="loading-text">Failed to load records</td></tr>';
+      }
+    }
+
+    async function addHealthRecord(event) {
+      event.preventDefault();
+      var patient_id = document.getElementById('hr-patient').value;
+      var record_date = document.getElementById('hr-date').value;
+      var vitals_bp = parseInt(document.getElementById('hr-bp').value, 10);
+      var vitals_glucose = parseInt(document.getElementById('hr-glucose').value, 10);
+      var notes = document.getElementById('hr-notes').value.trim();
+
+      try {
+        await apiFetch('/api/health-records', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            patient_id: parseInt(patient_id, 10),
+            vitals_bp: vitals_bp,
+            vitals_glucose: vitals_glucose,
+            record_date: record_date,
+            notes: notes || null
+          })
+        });
+        showToast('Health record added successfully', 'success');
+
+        // Warn if thresholds exceeded
+        if (vitals_bp > 140) {
+          showToast('Warning: Blood pressure (' + vitals_bp + ') exceeds threshold (140). Alert generated.', 'error');
+        }
+        if (vitals_glucose > 200) {
+          showToast('Warning: Glucose level (' + vitals_glucose + ') exceeds threshold (200). Alert generated.', 'error');
+        }
+
+        event.target.reset();
+
+        // Refresh records if viewing the same patient
+        var viewPatient = document.getElementById('hr-view-patient').value;
+        if (viewPatient === patient_id) {
+          fetchHealthRecords(viewPatient);
+        }
+      } catch (e) {
+        // Error toast already shown
+      }
+    }
+
+    // ============================================
+    // ALERTS
+    // ============================================
+    async function fetchAlerts() {
+      var tbody = document.getElementById('alerts-table-body');
+      tbody.innerHTML = '<tr><td colspan="3" class="loading-text">Loading...</td></tr>';
+
+      try {
+        var alerts = await apiFetch('/api/alerts');
+        if (alerts.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="3" class="loading-text">No alerts found</td></tr>';
+          return;
+        }
+        var html = '';
+        for (var i = 0; i < alerts.length; i++) {
+          var al = alerts[i];
+          var rowClass = '';
+          if (al.message && al.message.toLowerCase().indexOf('high bp') !== -1) {
+            rowClass = 'alert-row-bp';
+          } else if (al.message && al.message.toLowerCase().indexOf('high glucose') !== -1) {
+            rowClass = 'alert-row-glucose';
+          }
+          html += '<tr class="' + rowClass + '">';
+          html += '<td>' + escapeHtml(al.patient_name) + '</td>';
+          html += '<td>' + escapeHtml(al.message) + '</td>';
+          html += '<td>' + formatDateTime(al.created_at) + '</td>';
+          html += '</tr>';
+        }
+        tbody.innerHTML = html;
+      } catch (e) {
+        tbody.innerHTML = '<tr><td colspan="3" class="loading-text">Failed to load alerts</td></tr>';
+      }
+    }
+
+    // ============================================
+    // REPORTS
+    // ============================================
+    async function fetchReports() {
+      // Vitals summary
+      var vitalsBody = document.getElementById('vitals-table-body');
+      vitalsBody.innerHTML = '<tr><td colspan="4" class="loading-text">Loading...</td></tr>';
+
+      try {
+        var vitals = await apiFetch('/api/reports/vitals');
+        if (vitals.length === 0) {
+          vitalsBody.innerHTML = '<tr><td colspan="4" class="loading-text">No vitals data available</td></tr>';
+        } else {
+          var html = '';
+          for (var i = 0; i < vitals.length; i++) {
+            var v = vitals[i];
+            html += '<tr>';
+            html += '<td>' + escapeHtml(v.patient_name) + '</td>';
+            html += '<td>' + parseFloat(v.avg_bp).toFixed(1) + ' mmHg</td>';
+            html += '<td>' + parseFloat(v.avg_glucose).toFixed(1) + ' mg/dL</td>';
+            html += '<td>' + v.total_records + '</td>';
+            html += '</tr>';
+          }
+          vitalsBody.innerHTML = html;
+        }
+      } catch (e) {
+        vitalsBody.innerHTML = '<tr><td colspan="4" class="loading-text">Failed to load vitals</td></tr>';
+      }
+
+      // High glucose patients
+      var glucoseBody = document.getElementById('high-glucose-table-body');
+      glucoseBody.innerHTML = '<tr><td colspan="2" class="loading-text">Loading...</td></tr>';
+
+      try {
+        var highGlucose = await apiFetch('/api/reports/high-glucose');
+        if (highGlucose.length === 0) {
+          glucoseBody.innerHTML = '<tr><td colspan="2" class="loading-text">No high glucose patients found</td></tr>';
+        } else {
+          var html = '';
+          for (var i = 0; i < highGlucose.length; i++) {
+            var hg = highGlucose[i];
+            html += '<tr>';
+            html += '<td>' + escapeHtml(hg.name) + '</td>';
+            html += '<td>' + parseFloat(hg.avg_glucose).toFixed(1) + ' mg/dL</td>';
+            html += '</tr>';
+          }
+          glucoseBody.innerHTML = html;
+        }
+      } catch (e) {
+        glucoseBody.innerHTML = '<tr><td colspan="2" class="loading-text">Failed to load data</td></tr>';
+      }
+    }
+
+    async function generateSummary() {
+      try {
+        await apiFetch('/api/reports/generate-summary', {
+          method: 'POST'
+        });
+        showToast('Health summary generated successfully', 'success');
+        fetchReports();
+      } catch (e) {
+        // Error toast already shown
+      }
+    }
+
+    // ============================================
+    // Utility: Escape HTML
+    // ============================================
+    function escapeHtml(text) {
+      if (text === null || text === undefined) return '';
+      var str = String(text);
+      var div = document.createElement('div');
+      div.appendChild(document.createTextNode(str));
+      return div.innerHTML;
+    }
+
+    // ============================================
+    // Initialize on page load
+    // ============================================
+    document.addEventListener('DOMContentLoaded', function() {
+      fetchDashboard();
+    });
+  </script>
+
+</body>
+</html>
+</html>
